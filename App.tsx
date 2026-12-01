@@ -320,6 +320,7 @@ export default function App() {
             <button disabled={gateBusy} onClick={() => void recheckGate()}>Check again</button>
           </div>
           <p className="hint">Membership is billed through the App Store. Subscriptions renew automatically unless cancelled in your App Store account settings. If you already subscribed on another device, tap “Restore purchases”.</p>
+          <p className="hint"><a href="https://kezaworld.github.io/allinview-pages/privacy.html">Privacy Policy</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use (EULA)</a></p>
           {notice && <p className="notice" role="status">{notice}</p>}
         </section>
       </main>
@@ -486,6 +487,7 @@ export default function App() {
             <button onClick={async () => { const r = await restorePurchases(); setNotice(r.reason); }}>Restore purchases</button>
           </div>
           <p className="hint">Premium is billed through the App Store. Subscriptions renew automatically unless cancelled in your App Store account settings.</p>
+          <p className="hint"><a href="https://kezaworld.github.io/allinview-pages/privacy.html">Privacy Policy</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use (EULA)</a></p>
         </>
       ))}
 
@@ -514,7 +516,7 @@ export default function App() {
           <li>Debts are listed smallest-first. Mark a debt “Paid off” when it is gone.</li>
           <li>“Every month” items roll forward when you tap “Roll over to next month”.</li>
           <li>Export downloads a file you can keep or move to another device. Import reads that file back.</li>
-          <li>Privacy policy: <a href="https://muse.ai/s/allinview-privacy-policy-xtxk6rtqxjskixb/IJk8Ew4-JV4BE9K7JGCJoQPgB6fzKlFbAVQIqMFaoeI">AllinView Privacy Policy</a>. Terms of use: <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple Standard EULA</a>.</li>
+          <li>Privacy policy: <a href="https://kezaworld.github.io/allinview-pages/privacy.html">AllinView Privacy Policy</a>. Terms of use: <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple Standard EULA</a>.</li>
         </ul>
       ))}
 

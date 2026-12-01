@@ -153,7 +153,7 @@ workflows:
     integrations:
       app_store_connect: 'AllinView Build'
     environment:
-          xcode: 26.6
+        xcode: 26.6
       vars:
         XCODE_VERSION: "26.0"
         BUNDLE_ID: "com.allinview.app"

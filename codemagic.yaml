@@ -259,7 +259,7 @@ workflows:
           test -f ios/App/App/AllinViewStoreKit.swift || (echo "ERROR: AllinViewStoreKit.swift missing from ios/App/App/" && exit 1)
           grep -q "AllinViewStoreKit.swift in Sources" ios/App/App.xcodeproj/project.pbxproj || (echo "ERROR: AllinViewStoreKit.swift is NOT in the Xcode project Sources phase — the paywall would not work. Fix project.pbxproj (scripts/wire-storekit.py) and re-upload before running." && exit 1)
           grep -q "AllinViewStoreKit" ios/App/App/capacitor.config.json || (echo "ERROR: AllinViewStoreKit is NOT in capacitor.config.json packageClassList — JavaScript cannot reach the Swift bridge. The register step above must have failed." && exit 1)
-          grep -q "CURRENT_PROJECT_VERSION = 4;" ios/App/App.xcodeproj/project.pbxproj || (echo "ERROR: build number is not 4 — build 1.0 (3) is already in App Store Connect, so this upload would be rejected as a duplicate." && exit 1)
+          grep -q "CURRENT_PROJECT_VERSION = 5;" ios/App/App.xcodeproj/project.pbxproj || (echo "ERROR: build number is not 4 — build 1.0 (3) is already in App Store Connect, so this upload would be rejected as a duplicate." && exit 1)
           grep -q "SWIFT_VERSION = 5.9;" ios/App/App.xcodeproj/project.pbxproj || (echo "ERROR: SWIFT_VERSION is not 5.9 — StoreKit 2 async/await will not compile under Swift 5.0." && exit 1)
           grep -q "AllinView membership" src/App.tsx || (echo "ERROR: whole-app paywall lock screen is missing from src/App.tsx — build 3 must gate the app behind an active entitlement." && exit 1)
           # App icon must be Clare's approved 1024x1024 icon (sips is macOS-only, this runs on a Mac).

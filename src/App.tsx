@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AppState } from './lib/types';
 import { BLANK_STATE, EXAMPLE_STATE, uid } from './lib/types';
 import { loadSaved, save, eraseSaved, exportJson, importJson, blank } from './lib/store';
@@ -113,7 +113,7 @@ export default function App() {
     help: true,
     feedback: true,
   });
-  const [debtDetailsCollapsed, setDebtDetailsCollapsed] = useState(true);
+  const [collapsedItems, setCollapsedItems] = useState<Record<string, boolean>>({});
   const [undoStack, setUndoStack] = useState<AppState[]>([]);
   const [notice, setNotice] = useState('');
   const [previewExample, setPreviewExample] = useState(false);
@@ -150,10 +150,6 @@ export default function App() {
       ? Math.min(100, Math.round((draft.emergencyFundSaved / draft.emergencyFundTarget) * 100))
       : 0;
   const totalSaved = draft.emergencyFundSaved + draft.savingsGoals.reduce((s, g) => s + g.saved, 0);
-  const sortedDebts = useMemo(
-    () => [...draft.debts].sort((a, b) => a.balance - b.balance),
-    [draft.debts],
-  );
   const allDebtsPaid = draft.debts.length > 0 && draft.debts.every((d) => d.paid);
 
   const toggle = (k: SectionKey) => setCollapsed((c) => ({ ...c, [k]: !c[k] }));
@@ -232,22 +228,54 @@ export default function App() {
     setNotice(await requestReminder('AllinView', 'Check your money plan today.'));
   };
 
+  const sectionTotals: Partial<Record<SectionKey, number>> = {
+    income: totalIncome,
+    essentials: totalEssentials,
+    savings: totalSaved,
+    debts: totalDebt,
+    split: totalIncome,
+  };
   const section = (key: SectionKey, body: React.ReactNode) => (
     <section className="card" key={key}>
       <button className="section-head" onClick={() => toggle(key)} aria-expanded={!collapsed[key]}>
-        <span>{SECTION_TITLES[key]}</span>
-        <span>{collapsed[key] ? '▸' : '▾'}</span>
+        <span className="section-title">{SECTION_TITLES[key]}</span>
+        <span className="section-head-right">
+          {sectionTotals[key] !== undefined && <span className="section-total">{money(sectionTotals[key])}</span>}
+          <span aria-hidden="true">{collapsed[key] ? '▸' : '▾'}</span>
+        </span>
       </button>
       {!collapsed[key] && <div className="section-body">{body}</div>}
     </section>
   );
 
+  // Each added item collapses under its own title inside its section.
+  // Existing named items start collapsed (clean list); a newly added blank
+  // item starts open so it can be filled in, then collapsed by its title.
+  const itemCollapsed = (id: string, hasContent: boolean) => collapsedItems[id] ?? hasContent;
+  const toggleItem = (id: string, hasContent: boolean) =>
+    setCollapsedItems((c) => ({ ...c, [id]: !(c[id] ?? hasContent) }));
+  const itemHead = (id: string, title: string, amount: number, hasContent: boolean) => (
+    <button type="button" className="item-head" onClick={() => toggleItem(id, hasContent)} aria-expanded={!itemCollapsed(id, hasContent)}>
+      <span className="item-title">{title}</span>
+      <span className="section-head-right">
+        <span className="item-total">{money(amount)}</span>
+        <span aria-hidden="true">{itemCollapsed(id, hasContent) ? '▸' : '▾'}</span>
+      </span>
+    </button>
+  );
+
   const entryRows = (
     list: AppState['income'],
+    fallbackTitle: string,
     onChange: (id: string, patch: Partial<AppState['income'][number]>) => void,
   ) =>
-    list.map((e) => (
-      <div className="row" key={e.id}>
+    list.map((e) => {
+      const hasContent = !!(e.label.trim() || e.amount);
+      return (
+      <div className="item-card" key={e.id}>
+        {itemHead(e.id, e.label.trim() || fallbackTitle, e.amount, hasContent)}
+        {!itemCollapsed(e.id, hasContent) && (
+        <div className="row item-body">
         <input
           aria-label="Label"
           value={e.label}
@@ -277,14 +305,20 @@ export default function App() {
           />{' '}
           Every month
         </label>
+        </div>
+        )}
       </div>
-    ));
+      );
+    });
 
-  const addEntry = (sectionName: 'income' | 'essentials') =>
+  const addEntry = (sectionName: 'income' | 'essentials') => {
+    const id = uid();
+    setCollapsedItems((c) => ({ ...c, [id]: false }));
     update((d) => {
-      d[sectionName].push({ id: uid(), label: '', amount: 0 });
+      d[sectionName].push({ id, label: '', amount: 0 });
       return d;
     });
+  };
 
   // Lock screen: rendered INSTEAD of the app, never behind or beside it.
   // On the web build gate is 'web' and this branch never runs.
@@ -375,7 +409,7 @@ export default function App() {
 
       {section('income', (
         <>
-          {entryRows(draft.income, (id, patch) =>
+          {entryRows(draft.income, 'New income', (id, patch) =>
             update((d) => {
               const e = d.income.find((x) => x.id === id);
               if (e) Object.assign(e, patch);
@@ -391,7 +425,7 @@ export default function App() {
 
       {section('essentials', (
         <>
-          {entryRows(draft.essentials, (id, patch) =>
+          {entryRows(draft.essentials, 'New expense', (id, patch) =>
             update((d) => {
               const e = d.essentials.find((x) => x.id === id);
               if (e) Object.assign(e, patch);
@@ -407,16 +441,25 @@ export default function App() {
 
       {section('savings', (
         <>
-          <div className="row">
+          <div className="item-card">
+            {itemHead('emergency-fund', 'Emergency fund', draft.emergencyFundSaved, !!(draft.emergencyFundTarget || draft.emergencyFundSaved))}
+            {!itemCollapsed('emergency-fund', !!(draft.emergencyFundTarget || draft.emergencyFundSaved)) && (
+            <div className="row item-body">
             <input aria-label="Emergency fund target" type="number" value={draft.emergencyFundTarget || ''}
               onChange={(ev) => update((d) => { d.emergencyFundTarget = Number(ev.target.value); return d; })} placeholder="Emergency fund target" />
             <input aria-label="Emergency fund saved" type="number" value={draft.emergencyFundSaved || ''}
               onChange={(ev) => update((d) => { d.emergencyFundSaved = Number(ev.target.value); return d; })} placeholder="Emergency fund saved" />
+            </div>
+            )}
           </div>
           {draft.savingsGoals.map((g) => {
             const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+            const hasContent = !!(g.label.trim() || g.target || g.saved);
             return (
-              <div className="goal" key={g.id}>
+              <div className="goal item-card" key={g.id}>
+                {itemHead(g.id, g.label.trim() || 'New savings goal', g.saved, hasContent)}
+                {!itemCollapsed(g.id, hasContent) && (
+                <div className="item-body">
                 <div className="row">
                   <input aria-label="Goal name" value={g.label}
                     onChange={(ev) => update((d) => { const x = d.savingsGoals.find((y) => y.id === g.id); if (x) x.label = ev.target.value; return d; })} placeholder="Goal" />
@@ -426,29 +469,25 @@ export default function App() {
                     onChange={(ev) => update((d) => { const x = d.savingsGoals.find((y) => y.id === g.id); if (x) x.saved = Number(ev.target.value); return d; })} placeholder="Saved" />
                 </div>
                 <progress value={pct} max={100} /> <span>{pct}% funded</span>
+                </div>
+                )}
               </div>
             );
           })}
-          <button onClick={() => update((d) => { d.savingsGoals.push({ id: uid(), label: '', target: 0, saved: 0 }); return d; })}>Add savings goal</button>
+          <button onClick={() => { const id = uid(); setCollapsedItems((c) => ({ ...c, [id]: false })); update((d) => { d.savingsGoals.push({ id, label: '', target: 0, saved: 0 }); return d; }); }}>Add savings goal</button>
         </>
       ))}
 
       {section('debts', (
         <>
-          <p className="hint">Debts are paid smallest-first. The simulation uses monthly debt payments only.</p>
-          <button className="linklike" onClick={() => setDebtDetailsCollapsed(!debtDetailsCollapsed)}>
-            {debtDetailsCollapsed ? 'Show debt-free date + payoff order ▸' : 'Hide debt-free date + payoff order ▾'}
-          </button>
-          {!debtDetailsCollapsed && (
-            <div className="debt-details">
-              <p>Debt-free date: <strong>{debtFreeDate(months)}</strong> ({Number.isFinite(months) ? `${months} months` : 'not reachable at current payments'})</p>
-              <ol>
-                {sortedDebts.map((d) => <li key={d.id}>{d.label || 'Debt'} — {money(d.balance)}</li>)}
-              </ol>
-            </div>
-          )}
-          {draft.debts.map((d) => (
-            <div className="row debt-row" key={d.id}>
+          <p className="hint">Tap a debt title to open or collapse it. Debts are paid smallest-first.</p>
+          {draft.debts.map((d) => {
+            const hasContent = !!(d.label.trim() || d.balance || d.monthlyPayment);
+            return (
+            <div className="item-card" key={d.id}>
+              {itemHead(d.id, d.label.trim() || 'New debt', d.balance, hasContent)}
+              {!itemCollapsed(d.id, hasContent) && (
+              <div className="row debt-row item-body">
               <input aria-label="Debt name" value={d.label}
                 onChange={(ev) => update((x) => { const y = x.debts.find((z) => z.id === d.id); if (y) y.label = ev.target.value; return x; })} placeholder="Debt" />
               <input aria-label="Balance" type="number" value={d.balance || ''}
@@ -461,10 +500,13 @@ export default function App() {
                 <input type="checkbox" checked={!!d.paid}
                   onChange={(ev) => update((x) => { const y = x.debts.find((z) => z.id === d.id); if (y) y.paid = ev.target.checked; return x; })} /> Paid off
               </label>
+              </div>
+              )}
             </div>
-          ))}
+            );
+          })}
           <div className="actions">
-            <button onClick={() => update((d) => { d.debts.push({ id: uid(), label: '', balance: 0, aprPercent: 0, monthlyPayment: 0 }); return d; })}>Add debt</button>
+            <button onClick={() => { const id = uid(); setCollapsedItems((c) => ({ ...c, [id]: false })); update((d) => { d.debts.push({ id, label: '', balance: 0, aprPercent: 0, monthlyPayment: 0 }); return d; }); }}>Add debt</button>
             <button onClick={() => update((d) => { d.debts.forEach((x) => { x.paid = true; }); return d; })}>Mark all debts paid</button>
           </div>
         </>

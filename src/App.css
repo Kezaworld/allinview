@@ -41,3 +41,13 @@ button:disabled { opacity: 0.5; cursor: default; }
 .goal { margin-bottom: 10px; }
 label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; padding: 8px; border: 1px solid #ccc; border-radius: 8px; }
 @media (max-width: 560px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.section-head { align-items: center; gap: 12px; text-align: left; }
+.section-title { min-width: 0; overflow-wrap: anywhere; }
+.section-head-right { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0; }
+.section-total { font-size: 16px; font-weight: 700; color: #0c2b33; }
+.item-card { border: 1px solid #e5ddd0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #fffdf9; }
+.item-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: none; border: 0; padding: 2px 0; font-size: 16px; font-weight: 700; color: #0c2b33; cursor: pointer; text-align: left; }
+.item-title { min-width: 0; overflow-wrap: anywhere; }
+.item-total { font-weight: 700; }
+.item-body { margin-top: 10px; }

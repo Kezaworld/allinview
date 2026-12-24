@@ -84,7 +84,7 @@ workflows:
   # approves the $25 Play developer account and previews the APK).
   android-release-aab:
     name: AllinView Android release AAB (unsigned, do not submit yet)
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
       java: 21

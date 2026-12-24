@@ -11,6 +11,8 @@ export interface SavingsGoal {
   label: string;
   target: number;
   saved: number;
+  /** Editable monthly savings amount. Undefined = auto (goal left / 12). */
+  monthlyAmount?: number;
 }
 
 export interface Debt {
@@ -29,6 +31,10 @@ export interface AppState {
   savingsGoals: SavingsGoal[];
   emergencyFundTarget: number;
   emergencyFundSaved: number;
+  /** Editable label for the first savings item (default "Emergency fund"). */
+  emergencyFundLabel?: string;
+  /** Editable monthly amount for it. Undefined = auto (goal left / 12). */
+  emergencyFundMonthly?: number;
   debts: Debt[];
   premium: 'free' | 'monthly' | 'yearly';
   savedAt: string | null;
@@ -50,11 +56,13 @@ export const EXAMPLE_STATE: AppState = {
     { id: 'ess-6', label: 'Other essentials', amount: 120 },
   ],
   savingsGoals: [
-    { id: 'sav-1', label: 'Holiday', target: 2400, saved: 600 },
-    { id: 'sav-2', label: 'New car', target: 6000, saved: 1200 },
+    { id: 'sav-1', label: 'Travel', target: 2400, saved: 600, monthlyAmount: 150 },
+    { id: 'sav-2', label: 'Leisure', target: 6000, saved: 1200, monthlyAmount: 400 },
   ],
   emergencyFundTarget: 4800,
   emergencyFundSaved: 1200,
+  emergencyFundLabel: 'Emergency fund',
+  emergencyFundMonthly: 300,
   debts: [{ id: 'debt-1', label: 'Credit card', balance: 7600, aprPercent: 24, monthlyPayment: 200 }],
   premium: 'free',
   savedAt: null,
@@ -67,6 +75,7 @@ export const BLANK_STATE: AppState = {
   savingsGoals: [],
   emergencyFundTarget: 0,
   emergencyFundSaved: 0,
+  emergencyFundLabel: 'Emergency fund',
   debts: [],
   premium: 'free',
   savedAt: null,

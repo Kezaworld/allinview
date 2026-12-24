@@ -130,12 +130,13 @@ export default function App() {
   const totalIncome = draft.income.reduce((s, e) => s + e.amount, 0);
   const totalEssentials = draft.essentials.reduce((s, e) => s + e.amount, 0);
   const balance = totalIncome - totalEssentials;
-  const efMonthly =
-    draft.emergencyFundTarget > draft.emergencyFundSaved && draft.emergencyFundTarget > 0
-      ? (draft.emergencyFundTarget - draft.emergencyFundSaved) / 12
-      : 0;
+  // Monthly savings per labeled item: Clare's editable amount wins;
+  // blank/old data falls back to auto (goal left / 12). Reached goal = 0.
+  const monthlyFor = (target: number, saved: number, explicit?: number) =>
+    target > 0 && saved >= target ? 0 : explicit ?? (target > saved ? (target - saved) / 12 : 0);
+  const efMonthly = monthlyFor(draft.emergencyFundTarget, draft.emergencyFundSaved, draft.emergencyFundMonthly);
   const goalMonthly = draft.savingsGoals.reduce(
-    (s, g) => s + (g.target > g.saved ? (g.target - g.saved) / 12 : 0),
+    (s, g) => s + monthlyFor(g.target, g.saved, g.monthlyAmount),
     0,
   );
   const savingsPerMonth = efMonthly + goalMonthly;
@@ -191,8 +192,13 @@ export default function App() {
       d.essentials.forEach((e) => {
         if (e.recurring) e.paid = false;
       });
+      const advance = (target: number, saved: number, explicit?: number) => {
+        const next = saved + monthlyFor(target, saved, explicit);
+        return target > 0 ? Math.min(target, next) : next;
+      };
+      d.emergencyFundSaved = advance(d.emergencyFundTarget, d.emergencyFundSaved, d.emergencyFundMonthly);
       d.savingsGoals.forEach((g) => {
-        g.saved += g.target > g.saved ? (g.target - g.saved) / 12 : 0;
+        g.saved = advance(g.target, g.saved, g.monthlyAmount);
       });
       return d;
     });
@@ -386,7 +392,7 @@ export default function App() {
           <div><span>Your debt-free date</span><strong>{debtFreeDate(months)}</strong></div>
         </div>
         <div className="ef">
-          <span>Emergency fund progress — {efPct}%</span>
+          <span>{draft.emergencyFundLabel?.trim() || 'Emergency fund'} progress — {efPct}%</span>
           <strong>{money(draft.emergencyFundSaved)} of {money(draft.emergencyFundTarget)} saved</strong>
           <span>{money(efMonthly)}/mo</span>
           <progress value={efPct} max={100} />
@@ -394,7 +400,7 @@ export default function App() {
         <div className="total-saved">
           <span>Total savings available</span>
           <strong>{money(totalSaved)}</strong>
-          <small>Emergency fund + your goals</small>
+          <small>All your labeled savings added together</small>
         </div>
         {allDebtsPaid && (
           <div className="celebration" role="status">
@@ -441,40 +447,70 @@ export default function App() {
 
       {section('savings', (
         <>
+          <p className="hint">Tap a savings title to open or collapse it. Add as many labeled savings as you like — for example Emergency fund, Travel, or Leisure.</p>
           <div className="item-card">
-            {itemHead('emergency-fund', 'Emergency fund', draft.emergencyFundSaved, !!(draft.emergencyFundTarget || draft.emergencyFundSaved))}
-            {!itemCollapsed('emergency-fund', !!(draft.emergencyFundTarget || draft.emergencyFundSaved)) && (
-            <div className="row item-body">
-            <input aria-label="Emergency fund target" type="number" value={draft.emergencyFundTarget || ''}
-              onChange={(ev) => update((d) => { d.emergencyFundTarget = Number(ev.target.value); return d; })} placeholder="Emergency fund target" />
-            <input aria-label="Emergency fund saved" type="number" value={draft.emergencyFundSaved || ''}
-              onChange={(ev) => update((d) => { d.emergencyFundSaved = Number(ev.target.value); return d; })} placeholder="Emergency fund saved" />
+            {itemHead('emergency-fund', draft.emergencyFundLabel?.trim() || 'Emergency fund', draft.emergencyFundSaved, !!(draft.emergencyFundTarget || draft.emergencyFundSaved || draft.emergencyFundMonthly))}
+            {!itemCollapsed('emergency-fund', !!(draft.emergencyFundTarget || draft.emergencyFundSaved || draft.emergencyFundMonthly)) && (
+            <div className="item-body savings-fields">
+              <label>Label
+                <input aria-label="Savings label" value={draft.emergencyFundLabel ?? 'Emergency fund'}
+                  onChange={(ev) => update((d) => { d.emergencyFundLabel = ev.target.value; return d; })} placeholder="Emergency fund" />
+              </label>
+              <label>Goal total
+                <input aria-label="Goal total" type="number" value={draft.emergencyFundTarget || ''}
+                  onChange={(ev) => update((d) => { d.emergencyFundTarget = Number(ev.target.value); return d; })} placeholder="Goal total" />
+              </label>
+              <label>Saved so far
+                <input aria-label="Saved so far" type="number" value={draft.emergencyFundSaved || ''}
+                  onChange={(ev) => update((d) => { d.emergencyFundSaved = Number(ev.target.value); return d; })} placeholder="Saved so far" />
+              </label>
+              <label>Monthly savings
+                <input aria-label="Monthly savings" type="number" value={draft.emergencyFundMonthly ?? ''}
+                  onChange={(ev) => update((d) => { d.emergencyFundMonthly = ev.target.value === '' ? undefined : Number(ev.target.value); return d; })} placeholder="Monthly savings" />
+              </label>
+              {draft.emergencyFundMonthly === undefined && draft.emergencyFundTarget > draft.emergencyFundSaved && (
+                <p className="hint">Auto monthly: {money((draft.emergencyFundTarget - draft.emergencyFundSaved) / 12)}/mo. Type your own amount to change it.</p>
+              )}
+              <progress value={efPct} max={100} /> <span>{efPct}% funded</span>
             </div>
             )}
           </div>
           {draft.savingsGoals.map((g) => {
             const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
-            const hasContent = !!(g.label.trim() || g.target || g.saved);
+            const hasContent = !!(g.label.trim() || g.target || g.saved || g.monthlyAmount);
+            const patchGoal = (patch: Partial<typeof g>) =>
+              update((d) => { const x = d.savingsGoals.find((y) => y.id === g.id); if (x) Object.assign(x, patch); return d; });
             return (
               <div className="goal item-card" key={g.id}>
-                {itemHead(g.id, g.label.trim() || 'New savings goal', g.saved, hasContent)}
+                {itemHead(g.id, g.label.trim() || 'New savings', g.saved, hasContent)}
                 {!itemCollapsed(g.id, hasContent) && (
-                <div className="item-body">
-                <div className="row">
-                  <input aria-label="Goal name" value={g.label}
-                    onChange={(ev) => update((d) => { const x = d.savingsGoals.find((y) => y.id === g.id); if (x) x.label = ev.target.value; return d; })} placeholder="Goal" />
-                  <input aria-label="Goal target" type="number" value={g.target || ''}
-                    onChange={(ev) => update((d) => { const x = d.savingsGoals.find((y) => y.id === g.id); if (x) x.target = Number(ev.target.value); return d; })} placeholder="Target" />
-                  <input aria-label="Goal saved" type="number" value={g.saved || ''}
-                    onChange={(ev) => update((d) => { const x = d.savingsGoals.find((y) => y.id === g.id); if (x) x.saved = Number(ev.target.value); return d; })} placeholder="Saved" />
-                </div>
-                <progress value={pct} max={100} /> <span>{pct}% funded</span>
+                <div className="item-body savings-fields">
+                  <label>Label
+                    <input aria-label="Savings label" value={g.label}
+                      onChange={(ev) => patchGoal({ label: ev.target.value })} placeholder="Travel, Leisure…" />
+                  </label>
+                  <label>Goal total
+                    <input aria-label="Goal total" type="number" value={g.target || ''}
+                      onChange={(ev) => patchGoal({ target: Number(ev.target.value) })} placeholder="Goal total" />
+                  </label>
+                  <label>Saved so far
+                    <input aria-label="Saved so far" type="number" value={g.saved || ''}
+                      onChange={(ev) => patchGoal({ saved: Number(ev.target.value) })} placeholder="Saved so far" />
+                  </label>
+                  <label>Monthly savings
+                    <input aria-label="Monthly savings" type="number" value={g.monthlyAmount ?? ''}
+                      onChange={(ev) => patchGoal({ monthlyAmount: ev.target.value === '' ? undefined : Number(ev.target.value) })} placeholder="Monthly savings" />
+                  </label>
+                  {g.monthlyAmount === undefined && g.target > g.saved && (
+                    <p className="hint">Auto monthly: {money((g.target - g.saved) / 12)}/mo. Type your own amount to change it.</p>
+                  )}
+                  <progress value={pct} max={100} /> <span>{pct}% funded</span>
                 </div>
                 )}
               </div>
             );
           })}
-          <button onClick={() => { const id = uid(); setCollapsedItems((c) => ({ ...c, [id]: false })); update((d) => { d.savingsGoals.push({ id, label: '', target: 0, saved: 0 }); return d; }); }}>Add savings goal</button>
+          <button onClick={() => { const id = uid(); setCollapsedItems((c) => ({ ...c, [id]: false })); update((d) => { d.savingsGoals.push({ id, label: '', target: 0, saved: 0 }); return d; }); }}>Add another savings</button>
         </>
       ))}
 

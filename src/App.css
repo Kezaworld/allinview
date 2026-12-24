@@ -51,3 +51,5 @@ label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; p
 .item-title { min-width: 0; overflow-wrap: anywhere; }
 .item-total { font-weight: 700; }
 .item-body { margin-top: 10px; }
+.savings-fields label { display: block; font-weight: 600; color: #0c2b33; margin-bottom: 8px; }
+.savings-fields label input { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #ccc; border-radius: 8px; font-weight: 400; box-sizing: border-box; }

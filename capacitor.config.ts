@@ -14,6 +14,14 @@ const config: CapacitorConfig = {
     // on a real device until the Mac build step compiles it).
     contentInset: 'automatic',
   },
+  android: {
+    // Samsung/Google Play build (authorized Dec 23, 2026). Same appId
+    // com.allinview.app. Play Billing bridge:
+    // android/app/src/main/java/com/allinview/app/AllinViewPlayBillingPlugin.java
+    // No Play submission/signing here — Clare previews first, and the $25
+    // Google Play developer fee needs her explicit approval.
+    allowMixedContent: false,
+  },
 };
 
 export default config;

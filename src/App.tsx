@@ -403,12 +403,21 @@ export default function App() {
           <div className="red"><span>Total debt</span><strong>{money(totalDebt)}</strong></div>
           <div><span>Your debt-free date</span><strong>{debtFreeDate(months)}</strong></div>
         </div>
-        <div className="ef">
-          <span>{draft.emergencyFundLabel?.trim() || 'Emergency fund'} progress — {efPct}%</span>
-          <strong>{money(draft.emergencyFundSaved)} of {money(draft.emergencyFundTarget)} saved</strong>
-          <span>{money(efMonthly)}/mo</span>
-          <progress value={efPct} max={100} />
-        </div>
+        {/* One clean progress bar per labeled savings item (Clare, Dec 29, 2026) */}
+        {[
+          { id: 'emergency-fund', label: draft.emergencyFundLabel?.trim() || 'Emergency fund', saved: draft.emergencyFundSaved, target: draft.emergencyFundTarget, monthly: efMonthly },
+          ...draft.savingsGoals.map((g) => ({ id: g.id, label: g.label.trim() || 'New savings', saved: g.saved, target: g.target, monthly: monthlyFor(g.target, g.saved, g.monthlyAmount) })),
+        ].filter((x) => x.target > 0 || x.saved > 0).map((x) => {
+          const pct = x.target > 0 ? Math.min(100, Math.round((x.saved / x.target) * 100)) : 0;
+          return (
+            <div className="ef" key={x.id}>
+              <span>{x.label} progress — {pct}%</span>
+              <strong>{money(x.saved)} of {money(x.target)} saved</strong>
+              <span>{money(x.monthly)}/mo</span>
+              <progress value={pct} max={100} />
+            </div>
+          );
+        })}
         <div className="total-saved">
           <span>Total savings available</span>
           <strong>{money(totalSaved)} saved of {money(totalSavingsGoal)} in goals</strong>

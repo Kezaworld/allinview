@@ -7,9 +7,9 @@ android {
         applicationId "com.allinview.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Preview builds: Codemagic BUILD_NUMBER keeps versionCode rising so
+        // Preview builds: time-based versionCode keeps rising so
         // new previews install as updates (Clare, Dec 29, 2026).
-        versionCode (System.getenv("BUILD_NUMBER") ?: "7").toInteger()
+        versionCode ((System.currentTimeMillis() / 60000L) as int)
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

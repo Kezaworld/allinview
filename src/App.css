@@ -23,7 +23,7 @@ h1 { margin: 0; font-size: 32px; }
 .grid3 strong, .ef strong, .total-saved strong { font-size: 17px; }
 .red strong { color: #b42318; }
 .green strong { color: #067647; }
-.oval { border: 2px solid #067647; border-radius: 24px; padding: 6px 8px; }
+.oval { border: 2px solid #067647; border-radius: 24px; padding: 6px 8px; text-align: center; }
 .oval.positive { background: #d9f2e3; border-color: #067647; }
 .oval.negative { background: #fde3e0; border-color: #b42318; }
 .oval.negative strong { color: #b42318; }

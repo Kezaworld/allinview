@@ -90,15 +90,19 @@ export default function App() {
   };
 
   const [saved, setSaved] = useState<AppState | null>(null);
+  const loadedRef = useRef(false);
   useEffect(() => {
     // Saved entries load only once the app is unlocked (or on the web build),
     // so no user data is loaded behind the lock screen on iOS.
     if (isNative && !PREVIEW_UNLOCK && gate !== 'unlocked') return;
     let cancelled = false;
     void loadSaved().then((s) => {
-      if (!cancelled && s) {
-        setDraft(s);
-        setSaved(s);
+      if (!cancelled) {
+        if (s) {
+          setDraft(s);
+          setSaved(s);
+        }
+        loadedRef.current = true;
       }
     });
     return () => {
@@ -121,6 +125,7 @@ export default function App() {
 
   const pushUndo = (prev: AppState) => setUndoStack((s) => [...s.slice(-19), prev]);
   const update = (fn: (d: AppState) => AppState) => {
+    setPreviewExample(false);
     setDraft((d) => {
       pushUndo(d);
       return fn(structuredClone(d));
@@ -156,11 +161,16 @@ export default function App() {
 
   const toggle = (k: SectionKey) => setCollapsed((c) => ({ ...c, [k]: !c[k] }));
 
-  const handleSave = async () => {
-    const next = await save(draft);
-    setSaved(next);
-    setNotice(`Saved. Your entries are stored on this device only.`);
-  };
+  // Auto-save (Clare, Dec 29, 2026): no Save button. Every change saves
+  // itself on this device after a short pause. Example numbers are the
+  // only exception — they are never saved until the user edits them.
+  useEffect(() => {
+    if (!loadedRef.current || previewExample) return;
+    const t = setTimeout(() => {
+      void save(draft).then((next) => setSaved(next));
+    }, 600);
+    return () => clearTimeout(t);
+  }, [draft, previewExample]);
 
   const handleExport = () => {
     const blob = new Blob([exportJson(draft)], { type: 'application/json' });
@@ -177,7 +187,8 @@ export default function App() {
       const next = importJson(await file.text());
       pushUndo(draft);
       setDraft(next);
-      setNotice('Import loaded into your draft. Tap “Save my entries” to keep it.');
+      setPreviewExample(false);
+      setNotice('Import loaded. It saves automatically on this device.');
     } catch (e) {
       setNotice(e instanceof Error ? e.message : 'Could not read that file.');
     }
@@ -227,7 +238,7 @@ export default function App() {
     pushUndo(draft);
     setDraft(structuredClone(EXAMPLE_STATE));
     setPreviewExample(true);
-    setNotice('Example numbers only — tap “Save my entries” only if you want to keep them.');
+    setNotice('Example numbers only — they are not saved unless you edit them.');
   };
 
   const requestReminderPermission = async () => {
@@ -408,8 +419,7 @@ export default function App() {
             🎉 Debt free! Every debt in your list is marked paid.
           </div>
         )}
-        <button className="save-btn" onClick={handleSave}>Save my entries</button>
-        <p className="manual-note">Manual save only — nothing is saved until you tap this button.</p>
+        <p className="manual-note">Saved automatically on this device.</p>
       </section>
 
       {notice && <p className="notice" role="status">{notice}</p>}
@@ -577,20 +587,20 @@ export default function App() {
             <button onClick={() => fileRef.current?.click()}>Import (choose file)</button>
             <button onClick={rolloverMonth}>Roll over to next month</button>
             <button onClick={undo} disabled={undoStack.length === 0}>Undo last change</button>
-            <button onClick={async () => { await eraseSaved(); setSaved(null); setDraft(blank()); setNotice('Saved entries erased from this device.'); }}>Erase saved entries</button>
+            <button onClick={async () => { await eraseSaved(); setSaved(null); setPreviewExample(false); setDraft(blank()); setNotice('Saved entries erased from this device.'); }}>Erase saved entries</button>
             <button onClick={requestReminderPermission}>Allow reminders</button>
             <button onClick={loadExample}>Load example numbers</button>
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden
             onChange={(ev) => { const f = ev.target.files?.[0]; if (f) void handleImportFile(f); ev.target.value = ''; }} />
-          {previewExample && <p className="hint">Example numbers shown. They are not saved unless you tap “Save my entries”.</p>}
+          {previewExample && <p className="hint">Example numbers shown. They are not saved unless you edit them.</p>}
           <p className="hint">Reminders: in the app, “Allow reminders” schedules a native local notification on this device. On the web, reminders stay in-app.</p>
         </>
       ))}
 
       {section('help', (
         <ul>
-          <li>Tap “Save my entries” to keep your numbers. Closing the app without saving keeps your last saved copy.</li>
+          <li>Your numbers save automatically on this device as you type. To delete them, use “Erase saved entries” under Your data.</li>
           <li>Debts are listed smallest-first. Mark a debt “Paid off” when it is gone.</li>
           <li>“Every month” items roll forward when you tap “Roll over to next month”.</li>
           <li>Export downloads a file you can keep or move to another device. Import reads that file back.</li>

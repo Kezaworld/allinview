@@ -399,7 +399,7 @@ export default function App() {
           <div><span>Balance after essentials</span><strong>{money(balance)}</strong></div>
           <div className="red"><span>Monthly debt payment</span><strong>−{money(monthlyDebtPayment)}</strong></div>
           <div className="green"><span>Savings per month</span><strong>{money(savingsPerMonth)}</strong></div>
-          <div className="green oval"><span>Disposable income</span><strong>{money(disposable)}</strong></div>
+          <div className={`oval ${disposable >= 0 ? 'green positive' : 'negative'}`}><span>Disposable income</span><strong>{disposable < 0 ? `−${money(-disposable)}` : money(disposable)}</strong></div>
           <div className="red"><span>Total debt</span><strong>{money(totalDebt)}</strong></div>
           <div><span>Your debt-free date</span><strong>{debtFreeDate(months)}</strong></div>
         </div>

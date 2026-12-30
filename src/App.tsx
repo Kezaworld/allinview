@@ -151,6 +151,7 @@ export default function App() {
       ? Math.min(100, Math.round((draft.emergencyFundSaved / draft.emergencyFundTarget) * 100))
       : 0;
   const totalSaved = draft.emergencyFundSaved + draft.savingsGoals.reduce((s, g) => s + g.saved, 0);
+  const totalSavingsGoal = draft.emergencyFundTarget + draft.savingsGoals.reduce((s, g) => s + g.target, 0);
   const allDebtsPaid = draft.debts.length > 0 && draft.debts.every((d) => d.paid);
 
   const toggle = (k: SectionKey) => setCollapsed((c) => ({ ...c, [k]: !c[k] }));
@@ -260,11 +261,11 @@ export default function App() {
   const itemCollapsed = (id: string, hasContent: boolean) => collapsedItems[id] ?? hasContent;
   const toggleItem = (id: string, hasContent: boolean) =>
     setCollapsedItems((c) => ({ ...c, [id]: !(c[id] ?? hasContent) }));
-  const itemHead = (id: string, title: string, amount: number, hasContent: boolean) => (
+  const itemHead = (id: string, title: string, amount: number | string, hasContent: boolean) => (
     <button type="button" className="item-head" onClick={() => toggleItem(id, hasContent)} aria-expanded={!itemCollapsed(id, hasContent)}>
       <span className="item-title">{title}</span>
       <span className="section-head-right">
-        <span className="item-total">{money(amount)}</span>
+        <span className="item-total">{typeof amount === 'number' ? money(amount) : amount}</span>
         <span aria-hidden="true">{itemCollapsed(id, hasContent) ? '▸' : '▾'}</span>
       </span>
     </button>
@@ -399,8 +400,8 @@ export default function App() {
         </div>
         <div className="total-saved">
           <span>Total savings available</span>
-          <strong>{money(totalSaved)}</strong>
-          <small>All your labeled savings added together</small>
+          <strong>{money(totalSaved)} saved of {money(totalSavingsGoal)} in goals</strong>
+          <small>All your labeled savings goals added together</small>
         </div>
         {allDebtsPaid && (
           <div className="celebration" role="status">
@@ -447,9 +448,10 @@ export default function App() {
 
       {section('savings', (
         <>
+          <p className="hint"><strong>Total savings goals: {money(totalSavingsGoal)} • Saved so far: {money(totalSaved)}</strong></p>
           <p className="hint">Tap a savings title to open or collapse it. Add as many labeled savings as you like — for example Emergency fund, Travel, or Leisure.</p>
           <div className="item-card">
-            {itemHead('emergency-fund', draft.emergencyFundLabel?.trim() || 'Emergency fund', draft.emergencyFundSaved, !!(draft.emergencyFundTarget || draft.emergencyFundSaved || draft.emergencyFundMonthly))}
+            {itemHead('emergency-fund', draft.emergencyFundLabel?.trim() || 'Emergency fund', `${money(draft.emergencyFundSaved)} of ${money(draft.emergencyFundTarget)}`, !!(draft.emergencyFundTarget || draft.emergencyFundSaved || draft.emergencyFundMonthly))}
             {!itemCollapsed('emergency-fund', !!(draft.emergencyFundTarget || draft.emergencyFundSaved || draft.emergencyFundMonthly)) && (
             <div className="item-body savings-fields">
               <label>Label
@@ -482,7 +484,7 @@ export default function App() {
               update((d) => { const x = d.savingsGoals.find((y) => y.id === g.id); if (x) Object.assign(x, patch); return d; });
             return (
               <div className="goal item-card" key={g.id}>
-                {itemHead(g.id, g.label.trim() || 'New savings', g.saved, hasContent)}
+                {itemHead(g.id, g.label.trim() || 'New savings', `${money(g.saved)} of ${money(g.target)}`, hasContent)}
                 {!itemCollapsed(g.id, hasContent) && (
                 <div className="item-body savings-fields">
                   <label>Label
@@ -558,7 +560,6 @@ export default function App() {
       {section('premium', (
         <>
           <p>First month free on both plans. Then {PREMIUM_PRICES.monthly}, or {PREMIUM_PRICES.yearly}. Cancel anytime.</p>
-          <p className="hint">{FREE_TRIAL}</p>
           <div className="actions">
             <button onClick={async () => { const r = await purchase('monthly'); setNotice(r.reason); }}>Monthly — $0.99</button>
             <button onClick={async () => { const r = await purchase('yearly'); setNotice(r.reason); }}>Yearly — $11.99</button>

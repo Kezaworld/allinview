@@ -25,7 +25,10 @@ h1 { margin: 0; font-size: 32px; }
 .green strong { color: #067647; }
 .oval { border: 2px solid #067647; border-radius: 24px; padding: 6px 8px; }
 .ef, .total-saved { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
-.ef progress, .goal progress { width: 100%; }
+.ef progress, .goal progress { width: 100%; accent-color: #1a7f4b; }
+progress::-webkit-progress-bar { background: #e3e3e3; border-radius: 999px; }
+progress::-webkit-progress-value { background: #1a7f4b; border-radius: 999px; }
+progress::-moz-progress-bar { background: #1a7f4b; border-radius: 999px; }
 .total-saved { border-top: 1px solid #eee; padding-top: 10px; }
 .save-btn { width: 100%; padding: 14px; font-size: 17px; font-weight: 700; background: #0c2b33; color: #faf6f0; border: 0; border-radius: 10px; cursor: pointer; }
 .manual-note, .hint, .saved-note { font-size: 13px; color: #666; }

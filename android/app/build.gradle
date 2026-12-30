@@ -7,7 +7,9 @@ android {
         applicationId "com.allinview.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        // Preview builds: Codemagic BUILD_NUMBER keeps versionCode rising so
+        // new previews install as updates (Clare, Dec 29, 2026).
+        versionCode (System.getenv("BUILD_NUMBER") ?: "7").toInteger()
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -16,7 +18,20 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // Fixed preview signature so test builds update normally instead of
+        // "App not installed". Preview only — Play release uses its own key.
+        preview {
+            storeFile file('../preview.keystore')
+            storePassword 'allinview-preview'
+            keyAlias 'allinview-preview'
+            keyPassword 'allinview-preview'
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.preview
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

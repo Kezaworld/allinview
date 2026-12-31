@@ -608,8 +608,6 @@ export default function App() {
 
       {section('tips', (
         <div className="tips-content">
-          <p><strong>What paying off your debts gets you</strong></p>
-          <p>When a debt is gone, its monthly payment is yours again — for savings, or for breathing room.</p>
           <h3>When you eliminate a debt, here is what you actually gain:</h3>
           <ul>
             <li><strong>Freedom:</strong> Your monthly income stops belonging to past purchases and lenders. Every cleared payment turns back into cash flow you control.</li>

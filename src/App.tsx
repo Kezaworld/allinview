@@ -674,6 +674,14 @@ export default function App() {
             <li><strong>Roll payments forward.</strong> When one debt hits $0.00, don't let that freed-up monthly payment disappear into everyday spending—redirect it straight into the next debt until all of them are gone.</li>
             <li><strong>Track your progress visually.</strong> Seeing a balance shrink or a payoff bar fill up reinforces the habit and keeps you motivated when progress feels slow.</li>
           </ol>
+          <h3>Self-Love</h3>
+          <p>While you're working hard to pay off your debt, don't forget to pour a little love into yourself. You deserve care, joy, and happiness along the way. <strong>Life is for the living.</strong></p>
+          <p><strong>Example:</strong></p>
+          <ul>
+            <li><strong>A)</strong> You could get a massage to de-stress</li>
+            <li><strong>B)</strong> Go to a nice restaurant</li>
+            <li><strong>C)</strong> Buy something nice</li>
+          </ul>
         </div>
       ))}
 

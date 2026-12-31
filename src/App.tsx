@@ -4,7 +4,7 @@ import { BLANK_STATE, EXAMPLE_STATE, uid } from './lib/types';
 import { loadSaved, save, eraseSaved, exportJson, importJson, blank } from './lib/store';
 import { monthsToDebtFree, debtFreeDate, money } from './lib/payoff';
 import { PREMIUM_PRICES, FREE_TRIAL, purchase, restorePurchases, getEntitlement, STORE_NAME, STORE_SETTINGS, PRIVACY_URL, TERMS_URL, TERMS_LABEL } from './lib/storekit';
-import { requestReminder, storageGet, storageSet, isNative } from './lib/native';
+import { requestReminder, cancelReminder, hasScheduledReminder, storageGet, storageSet, isNative } from './lib/native';
 import './App.css';
 
 type SectionKey = 'income' | 'essentials' | 'savings' | 'debts' | 'split' | 'tips' | 'premium' | 'data' | 'help' | 'feedback';
@@ -143,6 +143,7 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [previewExample, setPreviewExample] = useState(false);
   const [showEraseConfirm, setShowEraseConfirm] = useState(false);
+  const [reminderScheduled, setReminderScheduled] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const pushUndo = (prev: AppState) => setUndoStack((s) => [...s.slice(-19), prev]);
@@ -263,9 +264,30 @@ export default function App() {
     setNotice('Example numbers only — they are not saved unless you edit them.');
   };
 
+  // A reminder scheduled in an earlier session (or before an update) is
+  // still pending on the device — check on open so "Remove reminder"
+  // shows whenever one is actually scheduled (Clare, Dec 31, 2026).
+  useEffect(() => {
+    let cancelled = false;
+    void hasScheduledReminder().then((scheduled) => {
+      if (!cancelled) setReminderScheduled(scheduled);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const requestReminderPermission = async () => {
     // Native build: Capacitor LocalNotifications. Web build: browser permission, in-app reminders.
-    setNotice(await requestReminder('AllinView', 'Check your money plan today.'));
+    const result = await requestReminder('AllinView', 'Check your money plan today.');
+    setReminderScheduled(result.scheduled);
+    setNotice(result.message);
+  };
+
+  const removeReminder = async () => {
+    const result = await cancelReminder();
+    setReminderScheduled(result.scheduled);
+    setNotice(result.message);
   };
 
   const sectionTotals: Partial<Record<SectionKey, number>> = {
@@ -450,7 +472,16 @@ export default function App() {
         <p className="manual-note">Saved automatically on this device.</p>
       </section>
 
-      {notice && <p className="notice" role="status">{notice}</p>}
+      {notice && (
+        <div className="notice" role="status">
+          <span>{notice}</span>
+          {reminderScheduled && (
+            <button type="button" className="remove-reminder" onClick={removeReminder}>
+              Remove reminder
+            </button>
+          )}
+        </div>
+      )}
 
       {section('income', (
         <>
@@ -649,12 +680,17 @@ export default function App() {
             <button onClick={undo} disabled={undoStack.length === 0}>Undo last change</button>
             <button onClick={() => setShowEraseConfirm(true)}>Erase saved entries</button>
             <button onClick={requestReminderPermission}>Allow reminders</button>
+            {reminderScheduled && (
+              <button type="button" className="remove-reminder" onClick={removeReminder}>
+                Remove reminder
+              </button>
+            )}
             <button onClick={loadExample}>Load example numbers</button>
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden
             onChange={(ev) => { const f = ev.target.files?.[0]; if (f) void handleImportFile(f); ev.target.value = ''; }} />
           {previewExample && <p className="hint">Example numbers shown. They are not saved unless you edit them.</p>}
-          <p className="hint">Reminders: in the app, “Allow reminders” schedules a native local notification on this device. On the web, reminders stay in-app.</p>
+          <p className="hint">Reminders: in the app, “Allow reminders” schedules a native local notification on this device. Tap “Remove reminder” to cancel it. On the web, reminders stay in-app.</p>
         </>
       ))}
 

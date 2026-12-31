@@ -43,6 +43,8 @@ button { padding: 9px 12px; border-radius: 8px; border: 1px solid #0c2b33; backg
 button:disabled { opacity: 0.5; cursor: default; }
 .linklike { background: none; border: 0; padding: 0; font-weight: 700; text-align: left; }
 .notice { background: #fff8e1; border: 1px solid #e5c07b; padding: 10px; border-radius: 8px; }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.remove-reminder { background: #fde3e0; border: 1px solid #d9534f; color: #7a1f1a; font-weight: 700; }
 .celebration { background: #e6f4ea; border: 1px solid #34a853; padding: 10px; border-radius: 8px; margin: 10px 0; }
 .goal { margin-bottom: 10px; }
 label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; padding: 8px; border: 1px solid #ccc; border-radius: 8px; }

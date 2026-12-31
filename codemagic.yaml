@@ -22,6 +22,10 @@ workflows:
       - name: Install dependencies
         script: |
           npm ci
+      - name: Restore iOS tree flattened by GitHub uploads (Podfile etc.)
+        script: |
+          python3 scripts/restore-ios-tree.py
+          test -f ios/App/Podfile
       - name: Build web bundle and sync iOS project
         script: |
           npm run build
@@ -122,6 +126,10 @@ workflows:
       - name: Install dependencies
         script: |
           npm ci
+      - name: Restore iOS tree flattened by GitHub uploads (Podfile etc.)
+        script: |
+          python3 scripts/restore-ios-tree.py
+          test -f ios/App/Podfile
       - name: Build web bundle (NO preview unlock) and sync iOS project
         script: |
           unset VITE_ALLINVIEW_PREVIEW

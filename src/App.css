@@ -107,3 +107,7 @@ label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; p
 .confirm-actions { display: flex; gap: 12px; }
 .confirm-actions button { flex: 1; padding: 14px; font-size: 17px; font-weight: 700; border-radius: 10px; }
 .confirm-actions .confirm-yes { background: #d32f2f; border-color: #d32f2f; color: #fff; }
+
+/* Mark paid button inside each debt — clear, one tap, undoable (Clare, Dec 31, 2026) */
+.mark-paid { flex: 1 1 100%; padding: 12px; font-size: 16px; font-weight: 800; background: #067647; border-color: #067647; color: #fff; border-radius: 10px; }
+.mark-paid.is-paid { background: #d9f2e3; border-color: #067647; color: #067647; }

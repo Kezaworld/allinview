@@ -599,7 +599,7 @@ export default function App() {
             const hasContent = !!(d.label.trim() || d.balance || d.monthlyPayment);
             return (
             <div className="item-card" key={d.id}>
-              {itemHead(d.id, d.label.trim() || 'New debt', d.balance, hasContent)}
+              {itemHead(d.id, (d.label.trim() || 'New debt') + (d.paid ? ' · Paid ✓' : ''), d.balance, hasContent)}
               {!itemCollapsed(d.id, hasContent) && (
               <div className="row debt-row item-body">
               <input aria-label="Debt name" value={d.label}
@@ -610,10 +610,10 @@ export default function App() {
                 onChange={(ev) => update((x) => { const y = x.debts.find((z) => z.id === d.id); if (y) y.aprPercent = Number(ev.target.value); return x; })} placeholder="APR %" />
               <input aria-label="Monthly payment" type="number" step="0.01" inputMode="decimal" value={d.monthlyPayment || ''}
                 onChange={(ev) => update((x) => { const y = x.debts.find((z) => z.id === d.id); if (y) y.monthlyPayment = Number(ev.target.value); return x; })} placeholder="Payment / mo" />
-              <label className="check">
-                <input type="checkbox" checked={!!d.paid}
-                  onChange={(ev) => update((x) => { const y = x.debts.find((z) => z.id === d.id); if (y) y.paid = ev.target.checked; return x; })} /> Paid off
-              </label>
+              <button type="button" className={d.paid ? 'mark-paid is-paid' : 'mark-paid'} aria-pressed={!!d.paid}
+                onClick={() => update((x) => { const y = x.debts.find((z) => z.id === d.id); if (y) y.paid = !y.paid; return x; })}>
+                {d.paid ? 'Paid ✓ — Mark unpaid' : 'Mark paid'}
+              </button>
               </div>
               )}
             </div>
@@ -704,7 +704,7 @@ export default function App() {
       {section('help', (
         <ul>
           <li>Your numbers save automatically on this device as you type. To delete them, use “Erase saved entries” under Your data.</li>
-          <li>Debts are listed smallest-first. Mark a debt “Paid off” when it is gone.</li>
+          <li>Debts are listed smallest-first. Open a debt and tap “Mark paid” when it is gone; tap “Mark unpaid” to undo.</li>
           <li>“Every month” items roll forward when you tap “Roll over to next month”.</li>
           <li>Export downloads a file you can keep or move to another device. Import reads that file back.</li>
           <li>Privacy policy: <a href={PRIVACY_URL}>AllinView Privacy Policy</a>. Terms of use: <a href={TERMS_URL}>{TERMS_LABEL}</a>.</li>

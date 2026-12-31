@@ -435,7 +435,7 @@ export default function App() {
           <div className="red"><span>Total debt</span><strong>{money(totalDebt)}</strong></div>
           <div><span>Your debt-free date</span><strong>{debtFreeDate(months)}</strong></div>
         </div>
-        <button type="button" className="saving-progress-head" aria-expanded={savingProgressOpen} onClick={() => setSavingProgressOpen((v) => !v)}>
+        <button type="button" className={`saving-progress-head${!savingProgressOpen && !allDebtsPaid ? ' closed' : ''}`} aria-expanded={savingProgressOpen} onClick={() => setSavingProgressOpen((v) => !v)}>
           <span>SAVING PROGRESS</span>
           <strong>{money(totalSaved)} saved</strong>
           <span className="collapse-arrow" aria-hidden="true">{savingProgressOpen ? '▾' : '▸'}</span>
@@ -469,7 +469,6 @@ export default function App() {
             🎉 Debt free! Every debt in your list is marked paid.
           </div>
         )}
-        <p className="manual-note">Saved automatically on this device.</p>
       </section>
 
       {notice && (

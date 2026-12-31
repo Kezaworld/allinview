@@ -10,9 +10,9 @@ html { -webkit-text-size-adjust: 100%; }
 html, body { overflow-x: hidden; }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.app { max-width: 720px; margin: 0 auto; padding: 16px; }
+.app { max-width: 720px; margin: 0 auto; padding: 10px 16px 16px; }
 h1 { margin: 0; font-size: 32px; }
-.tagline { margin: 4px 0 16px; color: #555; }
+.tagline { margin: 2px 0 0; color: #555; }
 .card, .summary { background: #fff; border: 1px solid #e5ddd0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
 .section-head { width: 100%; display: flex; justify-content: space-between; background: none; border: 0; font-size: 17px; font-weight: 700; color: #0c2b33; cursor: pointer; padding: 2px 0; }
 .section-body { margin-top: 10px; }
@@ -65,3 +65,10 @@ label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; p
 .card.split-card { background: #0a2e7a; border-color: #0a2e7a; color: #fff; }
 .card.split-card .section-head, .card.split-card .section-title, .card.split-card .section-total, .card.split-card .section-body, .card.split-card .section-body p { color: #fff; }
 .card.split-card .collapse-arrow { color: #7dd3fc; }
+
+/* Compact left-logo header (Clare, Dec 31, 2026) */
+.brand-header { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.brand-logo { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; display: block; }
+.brand-text { min-width: 0; }
+.brand-text h1 { line-height: 1.05; }
+.brand-text .saved-note { margin: 2px 0 0; }

@@ -24,6 +24,8 @@ h1 { margin: 0; font-size: 32px; }
 .red strong { color: #b42318; }
 .green strong { color: #067647; }
 .oval { border: 2px solid #067647; border-radius: 24px; padding: 6px 8px; text-align: center; }
+.oval span { font-weight: 800; color: #0c2b33; }
+.oval strong { font-weight: 900; }
 .oval.positive { background: #d9f2e3; border-color: #067647; }
 .oval.negative { background: #fde3e0; border-color: #b42318; }
 .oval.negative strong { color: #b42318; }

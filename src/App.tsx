@@ -618,7 +618,13 @@ export default function App() {
           </ul>
           <h3>Practical Tips to Pay It Off Faster</h3>
           <ol>
-            <li><strong>List every balance in one place.</strong> Write down each debt's balance, minimum payment, and interest rate (APR) so you have a clear picture of what you're working with.</li>
+            <li>
+              <strong>List every balance in one place.</strong>
+              <ul>
+                <li><strong>A)</strong> List every single monthly expense. Doesn't matter how small. It all adds up in the end.</li>
+                <li><strong>B)</strong> Write down each debt's balance, minimum payment, and interest rate (APR) so you have a clear picture of what you're working with.</li>
+              </ul>
+            </li>
             <li>
               <strong>Pick a payoff order.</strong>
               <ul>

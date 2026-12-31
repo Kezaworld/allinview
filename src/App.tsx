@@ -254,12 +254,12 @@ export default function App() {
     split: totalIncome,
   };
   const section = (key: SectionKey, body: React.ReactNode) => (
-    <section className="card" key={key}>
+    <section className={key === 'split' ? 'card split-card' : 'card'} key={key}>
       <button className="section-head" onClick={() => toggle(key)} aria-expanded={!collapsed[key]}>
         <span className="section-title">{SECTION_TITLES[key]}</span>
         <span className="section-head-right">
           {sectionTotals[key] !== undefined && <span className="section-total">{money(sectionTotals[key])}</span>}
-          <span aria-hidden="true">{collapsed[key] ? '▸' : '▾'}</span>
+          <span className="collapse-arrow" aria-hidden="true">{collapsed[key] ? '▸' : '▾'}</span>
         </span>
       </button>
       {!collapsed[key] && <div className="section-body">{body}</div>}
@@ -277,7 +277,7 @@ export default function App() {
       <span className="item-title">{title}</span>
       <span className="section-head-right">
         <span className="item-total">{typeof amount === 'number' ? money(amount) : amount}</span>
-        <span aria-hidden="true">{itemCollapsed(id, hasContent) ? '▸' : '▾'}</span>
+        <span className="collapse-arrow" aria-hidden="true">{itemCollapsed(id, hasContent) ? '▸' : '▾'}</span>
       </span>
     </button>
   );

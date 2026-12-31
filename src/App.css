@@ -59,3 +59,9 @@ label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; p
 .item-body { margin-top: 10px; }
 .savings-fields label { display: block; font-weight: 600; color: #0c2b33; margin-bottom: 8px; }
 .savings-fields label input { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #ccc; border-radius: 8px; font-weight: 400; box-sizing: border-box; }
+
+/* Dark-blue money split + bigger light-blue collapse arrows (Clare, Dec 31, 2026) */
+.collapse-arrow { font-size: 28px; line-height: 1; font-weight: 900; color: #0ea5e9; flex-shrink: 0; }
+.card.split-card { background: #0a2e7a; border-color: #0a2e7a; color: #fff; }
+.card.split-card .section-head, .card.split-card .section-title, .card.split-card .section-total, .card.split-card .section-body, .card.split-card .section-body p { color: #fff; }
+.card.split-card .collapse-arrow { color: #7dd3fc; }

@@ -181,6 +181,14 @@ export default function App() {
   const totalSaved = draft.emergencyFundSaved + draft.savingsGoals.reduce((s, g) => s + g.saved, 0);
   const totalSavingsGoal = draft.emergencyFundTarget + draft.savingsGoals.reduce((s, g) => s + g.target, 0);
   const allDebtsPaid = draft.debts.length > 0 && draft.debts.every((d) => d.paid);
+  // Snowball order (Clare, Dec 31, 2026): debts always display smallest
+  // balance first, largest last, re-sorting automatically as amounts are
+  // entered or edited. A brand-new blank debt stays at the end while it
+  // is being filled in, and paid-off debts settle at the bottom.
+  const sortedDebts = [...draft.debts].sort((a, b) => {
+    const rank = (d: typeof a) => (d.paid ? 2 : !d.label.trim() && !d.balance && !d.monthlyPayment ? 1 : 0);
+    return rank(a) - rank(b) || a.balance - b.balance;
+  });
 
   const toggle = (k: SectionKey) => setCollapsed((c) => ({ ...c, [k]: !c[k] }));
 
@@ -586,8 +594,8 @@ export default function App() {
 
       {section('debts', (
         <>
-          <p className="hint">Tap a debt title to open or collapse it. Debts are paid smallest-first.</p>
-          {draft.debts.map((d) => {
+          <p className="hint">Tap a debt title to open or collapse it. Debts are automatically in snowball order — smallest amount first, largest last.</p>
+          {sortedDebts.map((d) => {
             const hasContent = !!(d.label.trim() || d.balance || d.monthlyPayment);
             return (
             <div className="item-card" key={d.id}>

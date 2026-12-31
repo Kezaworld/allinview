@@ -75,3 +75,6 @@ label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; p
 .brand-text { min-width: 0; }
 .brand-text h1 { line-height: 1.05; }
 .brand-text .saved-note { margin: 2px 0 0; }
+
+/* Money-split percentages bright red bold (Clare, Dec 31, 2026) */
+.split-percent { color: #ff4d4d; font-weight: 900; }

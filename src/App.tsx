@@ -573,7 +573,7 @@ export default function App() {
 
       {section('split', (
         <p>
-          Of your total income ({money(totalIncome)}): main {money(totalIncome * 0.75)} (75%), investments {money(totalIncome * 0.15)} (15%), savings {money(totalIncome * 0.1)} (10%).
+          Of your total income ({money(totalIncome)}): main {money(totalIncome * 0.75)} (<span className="split-percent">75%</span>), investments {money(totalIncome * 0.15)} (<span className="split-percent">15%</span>), savings {money(totalIncome * 0.1)} (<span className="split-percent">10%</span>).
           Information only — this does not move any money.
         </p>
       ))}

@@ -66,6 +66,9 @@ label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; p
 .card.split-card .section-head, .card.split-card .section-title, .card.split-card .section-total, .card.split-card .section-body, .card.split-card .section-body p { color: #fff; }
 .card.split-card .collapse-arrow { color: #7dd3fc; }
 
+/* Summary View title bar — dark blue like Money Split (Clare, Dec 31, 2026) */
+.summary-title { margin: -14px -14px 4px; padding: 14px; background: #0a2e7a; color: #fff; font-size: 20px; font-weight: 800; letter-spacing: 0.2px; border-radius: 12px 12px 0 0; }
+
 /* Compact left-logo header (Clare, Dec 31, 2026) */
 .brand-header { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
 .brand-logo { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; display: block; }

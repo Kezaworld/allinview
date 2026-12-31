@@ -7,7 +7,7 @@ import { PREMIUM_PRICES, FREE_TRIAL, purchase, restorePurchases, getEntitlement,
 import { requestReminder, storageGet, storageSet, isNative } from './lib/native';
 import './App.css';
 
-type SectionKey = 'income' | 'essentials' | 'savings' | 'debts' | 'split' | 'premium' | 'data' | 'help' | 'feedback';
+type SectionKey = 'income' | 'essentials' | 'savings' | 'debts' | 'split' | 'tips' | 'premium' | 'data' | 'help' | 'feedback';
 
 const SECTION_TITLES: Record<SectionKey, string> = {
   income: 'Money in',
@@ -15,6 +15,7 @@ const SECTION_TITLES: Record<SectionKey, string> = {
   savings: 'Savings',
   debts: 'Debts',
   split: 'Your money split · 75 · 15 · 10',
+  tips: 'Tips',
   premium: 'Premium',
   data: 'Your data',
   help: 'Help',
@@ -125,6 +126,7 @@ export default function App() {
   const [collapsed, setCollapsed] = useState<Partial<Record<SectionKey, boolean>>>({
     debts: false,
     split: true,
+    tips: true,
     premium: true,
     data: true,
     help: true,
@@ -391,11 +393,8 @@ export default function App() {
       <BrandHeader />
 
       {/* AGREED SUMMARY SCREEN */}
-      <section className="summary" aria-label="Summary">
-        <details>
-          <summary>What paying off your debts gets you</summary>
-          <p>When a debt is gone, its monthly payment is yours again — for savings, or for breathing room.</p>
-        </details>
+      <section className="summary" aria-label="Summary View">
+        <h2 className="summary-title">Summary View</h2>
         <div className="grid3">
           <div><span>Total income / month</span><strong>{money(totalIncome)}</strong></div>
           <div className="red"><span>Essential expenses / month</span><strong>−{money(totalEssentials)}</strong></div>
@@ -577,6 +576,13 @@ export default function App() {
           Of your total income ({money(totalIncome)}): main {money(totalIncome * 0.75)} (75%), investments {money(totalIncome * 0.15)} (15%), savings {money(totalIncome * 0.1)} (10%).
           Information only — this does not move any money.
         </p>
+      ))}
+
+      {section('tips', (
+        <>
+          <p><strong>What paying off your debts gets you</strong></p>
+          <p>When a debt is gone, its monthly payment is yours again — for savings, or for breathing room.</p>
+        </>
       ))}
 
       {section('premium', (

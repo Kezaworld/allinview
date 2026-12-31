@@ -123,11 +123,16 @@ export default function App() {
       cancelled = true;
     };
   }, [gate]);
+  // On app open every collapsible section starts collapsed (Clare, Dec 31,
+  // 2026) — she opens what she wants to review herself.
   const [collapsed, setCollapsed] = useState<Partial<Record<SectionKey, boolean>>>({
-    debts: false,
+    income: true,
+    essentials: true,
+    savings: true,
+    debts: true,
     split: true,
-    tips: true,
     premium: true,
+    tips: true,
     data: true,
     help: true,
     feedback: true,
@@ -283,11 +288,12 @@ export default function App() {
   );
 
   // Each added item collapses under its own title inside its section.
-  // Existing named items start collapsed (clean list); a newly added blank
-  // item starts open so it can be filled in, then collapsed by its title.
-  const itemCollapsed = (id: string, hasContent: boolean) => collapsedItems[id] ?? hasContent;
-  const toggleItem = (id: string, hasContent: boolean) =>
-    setCollapsedItems((c) => ({ ...c, [id]: !(c[id] ?? hasContent) }));
+  // Every item starts collapsed on app open (Clare, Dec 31, 2026); only a
+  // newly added blank item opens (add buttons set it explicitly) so it can
+  // be filled in, then collapsed by its title.
+  const itemCollapsed = (id: string, _hasContent?: boolean) => collapsedItems[id] ?? true;
+  const toggleItem = (id: string, _hasContent?: boolean) =>
+    setCollapsedItems((c) => ({ ...c, [id]: !(c[id] ?? true) }));
   const itemHead = (id: string, title: string, amount: number | string, hasContent: boolean) => (
     <button type="button" className="item-head" onClick={() => toggleItem(id, hasContent)} aria-expanded={!itemCollapsed(id, hasContent)}>
       <span className="item-title">{title}</span>

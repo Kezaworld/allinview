@@ -78,9 +78,11 @@ label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; p
 
 /* Money-split percentages bright red bold (Clare, Dec 31, 2026) */
 .split-percent { color: #ff4d4d; font-weight: 900; }
-.saving-progress-head { display:flex; align-items:center; gap:10px; width:100%; margin:14px 0 4px; padding:10px 0 6px; background:none; border:none; border-top:1px solid #e5ddd0; cursor:pointer; text-align:left; font:inherit; color:#0a2e7a; }
-.saving-progress-head > span:first-child { font-size:15px; font-weight:800; letter-spacing:1.2px; }
-.saving-progress-head strong { margin-left:auto; font-size:16px; color:#123; }
+/* SAVING PROGRESS bar — light blue to separate it from the dark-blue Summary View bar (Clare, Dec 31, 2026) */
+.saving-progress-head { display:flex; align-items:center; gap:10px; width:calc(100% + 28px); margin:14px -14px 4px; padding:14px; background:#bae6fd; border:none; border-radius:0; cursor:pointer; text-align:left; font:inherit; color:#0a2e7a; }
+.saving-progress-head > span:first-child { font-size:17px; font-weight:800; letter-spacing:0.6px; color:#0a2e7a; }
+.saving-progress-head strong { margin-left:auto; font-size:16px; font-weight:800; color:#0a2e7a; white-space:nowrap; }
+.saving-progress-head .collapse-arrow { color:#0369a1; }
 
 /* Tips content — clean, simple, sophisticated (Clare, Dec 31, 2026) */
 .tips-content { line-height: 1.55; }

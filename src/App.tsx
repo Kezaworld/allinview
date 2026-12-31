@@ -588,13 +588,6 @@ export default function App() {
         </p>
       ))}
 
-      {section('tips', (
-        <>
-          <p><strong>What paying off your debts gets you</strong></p>
-          <p>When a debt is gone, its monthly payment is yours again — for savings, or for breathing room.</p>
-        </>
-      ))}
-
       {section('premium', (
         <>
           <p>First month free on both plans. Then {PREMIUM_PRICES.monthly}, or {PREMIUM_PRICES.yearly}. Cancel anytime.</p>
@@ -605,6 +598,34 @@ export default function App() {
           </div>
           <p className="hint">Premium is billed through {STORE_NAME}. Subscriptions renew automatically unless cancelled in {STORE_SETTINGS}.</p>
         </>
+      ))}
+
+      {section('tips', (
+        <div className="tips-content">
+          <p><strong>What paying off your debts gets you</strong></p>
+          <p>When a debt is gone, its monthly payment is yours again — for savings, or for breathing room.</p>
+          <h3>When you eliminate a debt, here is what you actually gain:</h3>
+          <ul>
+            <li><strong>Freedom:</strong> Your monthly income stops belonging to past purchases and lenders. Every cleared payment turns back into cash flow you control.</li>
+            <li><strong>Peace:</strong> Fewer due dates, balances, and interest charges mean less background stress and simpler monthly budgeting.</li>
+            <li><strong>Wealth:</strong> Money that used to cover interest charges can go straight toward compounding in savings or investments instead.</li>
+            <li><strong>Security:</strong> With lower fixed monthly obligations, your baseline cost of living drops—making it much easier to weather unexpected expenses or income changes.</li>
+            <li><strong>Options:</strong> Having breathing room in your budget lets you make choices based on what you want (travel, career moves, big goals) rather than what your bills dictate.</li>
+          </ul>
+          <h3>Practical Tips to Pay It Off Faster</h3>
+          <ol>
+            <li><strong>List every balance in one place.</strong> Write down each debt's balance, minimum payment, and interest rate (APR) so you have a clear picture of what you're working with.</li>
+            <li>
+              <strong>Pick a payoff order.</strong>
+              <ul>
+                <li><strong>Debt Snowball:</strong> Pay minimums on everything, then put every extra dollar toward the smallest balance first. Clearing an account quickly frees up its monthly payment and builds momentum.</li>
+                <li><strong>Debt Avalanche:</strong> Pay minimums on everything, then put every extra dollar toward the highest APR first. This saves the most money on interest over time.</li>
+              </ul>
+            </li>
+            <li><strong>Roll payments forward.</strong> When one debt hits $0, don't let that freed-up monthly payment disappear into everyday spending—redirect it straight into the next debt until all of them are gone.</li>
+            <li><strong>Track your progress visually.</strong> Seeing a balance shrink or a payoff bar fill up reinforces the habit and keeps you motivated when progress feels slow.</li>
+          </ol>
+        </div>
       ))}
 
       {section('data', (

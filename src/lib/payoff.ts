@@ -48,5 +48,11 @@ export function debtFreeDate(months: number, fromDate = new Date()): string {
 }
 
 export function money(n: number): string {
-  return `$${Math.round(n).toLocaleString('en-US')}`;
+  // Always show exact cents (Clare, Dec 31, 2026): $12,162.17 stays
+  // $12,162.17 and whole amounts show .00 — never rounded to dollars.
+  const value = Number.isFinite(n) ? n : 0;
+  return `$${value.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 }

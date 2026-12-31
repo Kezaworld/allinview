@@ -78,3 +78,6 @@ label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; p
 
 /* Money-split percentages bright red bold (Clare, Dec 31, 2026) */
 .split-percent { color: #ff4d4d; font-weight: 900; }
+.saving-progress-head { display:flex; align-items:center; gap:10px; width:100%; margin:14px 0 4px; padding:10px 0 6px; background:none; border:none; border-top:1px solid #e5ddd0; cursor:pointer; text-align:left; font:inherit; color:#0a2e7a; }
+.saving-progress-head > span:first-child { font-size:15px; font-weight:800; letter-spacing:1.2px; }
+.saving-progress-head strong { margin-left:auto; font-size:16px; color:#123; }

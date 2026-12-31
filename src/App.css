@@ -87,7 +87,7 @@ label textarea, label input { display: block; width: 100%; margin: 4px 0 10px; p
 
 /* Tips content — clean, simple, sophisticated (Clare, Dec 31, 2026) */
 .tips-content { line-height: 1.55; }
-.tips-content h3 { margin: 18px 0 8px; color: #0a2e7a; font-size: 17px; }
+.tips-content h3 { margin: 18px 0 8px; color: #d32f2f; font-size: 17px; }
 .tips-content p { margin: 0 0 10px; }
 .tips-content ul, .tips-content ol { margin: 0; padding-left: 22px; }
 .tips-content li { margin-bottom: 10px; }

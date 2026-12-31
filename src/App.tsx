@@ -142,6 +142,7 @@ export default function App() {
   const [undoStack, setUndoStack] = useState<AppState[]>([]);
   const [notice, setNotice] = useState('');
   const [previewExample, setPreviewExample] = useState(false);
+  const [showEraseConfirm, setShowEraseConfirm] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const pushUndo = (prev: AppState) => setUndoStack((s) => [...s.slice(-19), prev]);
@@ -646,7 +647,7 @@ export default function App() {
             <button onClick={() => fileRef.current?.click()}>Import (choose file)</button>
             <button onClick={rolloverMonth}>Roll over to next month</button>
             <button onClick={undo} disabled={undoStack.length === 0}>Undo last change</button>
-            <button onClick={async () => { await eraseSaved(); setSaved(null); setPreviewExample(false); setDraft(blank()); setNotice('Saved entries erased from this device.'); }}>Erase saved entries</button>
+            <button onClick={() => setShowEraseConfirm(true)}>Erase saved entries</button>
             <button onClick={requestReminderPermission}>Allow reminders</button>
             <button onClick={loadExample}>Load example numbers</button>
           </div>
@@ -670,6 +671,39 @@ export default function App() {
       {section('feedback', (
         <FeedbackForm onSent={() => setNotice('Feedback saved on this device only. It is not sent anywhere in this rebuild step.')} />
       ))}
+
+      {showEraseConfirm && (
+        <div className="confirm-overlay" onClick={() => setShowEraseConfirm(false)}>
+          <div
+            className="confirm-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="erase-confirm-title"
+            onClick={(ev) => ev.stopPropagation()}
+          >
+            <p id="erase-confirm-title" className="confirm-question">
+              Are you sure you want to delete this information?
+            </p>
+            <div className="confirm-actions">
+              <button type="button" onClick={() => setShowEraseConfirm(false)}>No</button>
+              <button
+                type="button"
+                className="confirm-yes"
+                onClick={async () => {
+                  setShowEraseConfirm(false);
+                  await eraseSaved();
+                  setSaved(null);
+                  setPreviewExample(false);
+                  setDraft(blank());
+                  setNotice('Saved entries erased from this device.');
+                }}
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

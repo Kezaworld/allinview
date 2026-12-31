@@ -60,23 +60,73 @@ export async function storageRemove(key: string): Promise<void> {
  * Web: the browser Notification permission; the reminder itself stays in-app.
  * Returns a human-readable status for the notice line; never throws.
  */
-export async function requestReminder(title: string, body: string): Promise<string> {
+export const REMINDER_ID = 1;
+
+export interface ReminderResult {
+  message: string;
+  scheduled: boolean;
+}
+
+export async function requestReminder(title: string, body: string): Promise<ReminderResult> {
   if (isNative) {
     try {
       const perm = await LocalNotifications.requestPermissions();
-      if (perm.display !== 'granted') return 'Notification permission: not granted.';
+      if (perm.display !== 'granted') return { message: 'Notification permission: not granted.', scheduled: false };
       const at = new Date(Date.now() + 24 * 60 * 60 * 1000);
       await LocalNotifications.schedule({
-        notifications: [{ title, body, id: 1, schedule: { at } }],
+        notifications: [{ title, body, id: REMINDER_ID, schedule: { at } }],
       });
-      return 'Reminder scheduled on this device (native local notification, 24 hours out).';
+      return {
+        message: 'Reminder scheduled on this device (native local notification, 24 hours out).',
+        scheduled: true,
+      };
     } catch (e) {
-      return `Could not schedule a native reminder: ${e instanceof Error ? e.message : 'unknown error'}`;
+      return {
+        message: `Could not schedule a native reminder: ${e instanceof Error ? e.message : 'unknown error'}`,
+        scheduled: false,
+      };
     }
   }
   if (!('Notification' in window)) {
-    return 'Reminders in this build are in-app lists. Native local notifications come with the iOS build.';
+    return {
+      message: 'Reminders in this build are in-app lists. Native local notifications come with the iOS build.',
+      scheduled: false,
+    };
   }
   const result = await Notification.requestPermission();
-  return `Notification permission: ${result}. On the web, reminders stay in-app; native reminders come with the iOS build.`;
+  return {
+    message: `Notification permission: ${result}. On the web, reminders stay in-app; native reminders come with the iOS build.`,
+    scheduled: false,
+  };
+}
+
+/** True when the AllinView reminder is still waiting to fire on this device. */
+export async function hasScheduledReminder(): Promise<boolean> {
+  if (!isNative) return false;
+  try {
+    const pending = await LocalNotifications.getPending();
+    return pending.notifications.some((n) => n.id === REMINDER_ID);
+  } catch {
+    return false;
+  }
+}
+
+/** Cancel the scheduled reminder so it never fires. Returns a status line; never throws. */
+export async function cancelReminder(): Promise<ReminderResult> {
+  if (!isNative) {
+    return { message: 'No reminder is scheduled in this build.', scheduled: false };
+  }
+  try {
+    await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
+    const stillScheduled = await hasScheduledReminder();
+    if (stillScheduled) {
+      return { message: 'Could not remove the reminder. Please try again.', scheduled: true };
+    }
+    return { message: 'Reminder removed. You will not get that notification.', scheduled: false };
+  } catch (e) {
+    return {
+      message: `Could not remove the reminder: ${e instanceof Error ? e.message : 'unknown error'}`,
+      scheduled: await hasScheduledReminder(),
+    };
+  }
 }

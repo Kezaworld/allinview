@@ -347,7 +347,7 @@ export default function App() {
         />
         <input
           aria-label="Amount"
-          type="number"
+          type="number" step="0.01" inputMode="decimal"
           value={e.amount || ''}
           onChange={(ev) => onChange(e.id, { amount: Number(ev.target.value) })}
           placeholder="0"
@@ -527,15 +527,15 @@ export default function App() {
                   onChange={(ev) => update((d) => { d.emergencyFundLabel = ev.target.value; return d; })} placeholder="Emergency fund" />
               </label>
               <label>Goal total
-                <input aria-label="Goal total" type="number" value={draft.emergencyFundTarget || ''}
+                <input aria-label="Goal total" type="number" step="0.01" inputMode="decimal" value={draft.emergencyFundTarget || ''}
                   onChange={(ev) => update((d) => { d.emergencyFundTarget = Number(ev.target.value); return d; })} placeholder="Goal total" />
               </label>
               <label>Saved so far
-                <input aria-label="Saved so far" type="number" value={draft.emergencyFundSaved || ''}
+                <input aria-label="Saved so far" type="number" step="0.01" inputMode="decimal" value={draft.emergencyFundSaved || ''}
                   onChange={(ev) => update((d) => { d.emergencyFundSaved = Number(ev.target.value); return d; })} placeholder="Saved so far" />
               </label>
               <label>Monthly savings
-                <input aria-label="Monthly savings" type="number" value={draft.emergencyFundMonthly ?? ''}
+                <input aria-label="Monthly savings" type="number" step="0.01" inputMode="decimal" value={draft.emergencyFundMonthly ?? ''}
                   onChange={(ev) => update((d) => { d.emergencyFundMonthly = ev.target.value === '' ? undefined : Number(ev.target.value); return d; })} placeholder="Monthly savings" />
               </label>
               {draft.emergencyFundMonthly === undefined && draft.emergencyFundTarget > draft.emergencyFundSaved && (
@@ -560,15 +560,15 @@ export default function App() {
                       onChange={(ev) => patchGoal({ label: ev.target.value })} placeholder="Travel, Leisure…" />
                   </label>
                   <label>Goal total
-                    <input aria-label="Goal total" type="number" value={g.target || ''}
+                    <input aria-label="Goal total" type="number" step="0.01" inputMode="decimal" value={g.target || ''}
                       onChange={(ev) => patchGoal({ target: Number(ev.target.value) })} placeholder="Goal total" />
                   </label>
                   <label>Saved so far
-                    <input aria-label="Saved so far" type="number" value={g.saved || ''}
+                    <input aria-label="Saved so far" type="number" step="0.01" inputMode="decimal" value={g.saved || ''}
                       onChange={(ev) => patchGoal({ saved: Number(ev.target.value) })} placeholder="Saved so far" />
                   </label>
                   <label>Monthly savings
-                    <input aria-label="Monthly savings" type="number" value={g.monthlyAmount ?? ''}
+                    <input aria-label="Monthly savings" type="number" step="0.01" inputMode="decimal" value={g.monthlyAmount ?? ''}
                       onChange={(ev) => patchGoal({ monthlyAmount: ev.target.value === '' ? undefined : Number(ev.target.value) })} placeholder="Monthly savings" />
                   </label>
                   {g.monthlyAmount === undefined && g.target > g.saved && (
@@ -596,11 +596,11 @@ export default function App() {
               <div className="row debt-row item-body">
               <input aria-label="Debt name" value={d.label}
                 onChange={(ev) => update((x) => { const y = x.debts.find((z) => z.id === d.id); if (y) y.label = ev.target.value; return x; })} placeholder="Debt" />
-              <input aria-label="Balance" type="number" value={d.balance || ''}
+              <input aria-label="Balance" type="number" step="0.01" inputMode="decimal" value={d.balance || ''}
                 onChange={(ev) => update((x) => { const y = x.debts.find((z) => z.id === d.id); if (y) y.balance = Number(ev.target.value); return x; })} placeholder="Balance" />
-              <input aria-label="APR percent" type="number" value={d.aprPercent || ''}
+              <input aria-label="APR percent" type="number" step="0.01" inputMode="decimal" value={d.aprPercent || ''}
                 onChange={(ev) => update((x) => { const y = x.debts.find((z) => z.id === d.id); if (y) y.aprPercent = Number(ev.target.value); return x; })} placeholder="APR %" />
-              <input aria-label="Monthly payment" type="number" value={d.monthlyPayment || ''}
+              <input aria-label="Monthly payment" type="number" step="0.01" inputMode="decimal" value={d.monthlyPayment || ''}
                 onChange={(ev) => update((x) => { const y = x.debts.find((z) => z.id === d.id); if (y) y.monthlyPayment = Number(ev.target.value); return x; })} placeholder="Payment / mo" />
               <label className="check">
                 <input type="checkbox" checked={!!d.paid}
@@ -663,7 +663,7 @@ export default function App() {
                 <li><strong>Debt Avalanche:</strong> Pay minimums on everything, then put every extra dollar toward the highest APR first. This saves the most money on interest over time.</li>
               </ul>
             </li>
-            <li><strong>Roll payments forward.</strong> When one debt hits $0, don't let that freed-up monthly payment disappear into everyday spending—redirect it straight into the next debt until all of them are gone.</li>
+            <li><strong>Roll payments forward.</strong> When one debt hits $0.00, don't let that freed-up monthly payment disappear into everyday spending—redirect it straight into the next debt until all of them are gone.</li>
             <li><strong>Track your progress visually.</strong> Seeing a balance shrink or a payoff bar fill up reinforces the habit and keeps you motivated when progress feels slow.</li>
           </ol>
         </div>

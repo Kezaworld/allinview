@@ -1,0 +1,27 @@
+# AllinView standalone rebuild — never commit secrets, keys, or build output.
+node_modules/
+dist/
+*.tsbuildinfo
+ios/Pods/
+ios/App/build/
+ios/App/output/
+ios/App/App/public/
+DerivedData/
+xcuserdata/
+*.xcworkspace/xcuserdata/
+.env
+.env.*
+*.p8
+AuthKey_*.p8
+*.key
+*.pem
+*secret*
+*credential*
+*.mobileprovision
+*.cer
+.DS_Store
+Thumbs.db
+*.jks
+*upload*.p12
+*upload*.keystore
+keystore.properties
